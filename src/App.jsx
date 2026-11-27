@@ -18,7 +18,7 @@ const services = [
   {
     number: '01',
     title: 'Bring your data together',
-    description: 'Spreadsheets, business systems, forms, and other data sources can become the starting point for a more consistent reporting process.',
+    description: 'Spreadsheets, business systems, forms, and other data sources become the starting point for a more consistent reporting process.',
   },
   {
     number: '02',
@@ -109,7 +109,6 @@ export default function App() {
         <div className="container nav">
           <a className="brand" href="#top" aria-label="Gutty home">gutty<span>.</span></a>
           <nav aria-label="Main navigation"><a href="#services">What I do</a><a href="#process">How it works</a><a href="#about">About me</a><a href="#contact">Contact</a></nav>
-          <a className="nav-cta" href="#contact">Let’s talk <Arrow diagonal /></a>
         </div>
       </header>
       <main id="main">
@@ -120,6 +119,7 @@ export default function App() {
               <h1>Good data deserves a <em>great report.</em></h1>
               <p className="hero-description">Less time pulling numbers together. More time doing what you do best. I turn your data into automatically generated polished reports that work for your business.</p>
               <div className="hero-actions"><a className="button button-dark" href="#contact">Let’s talk reports <Arrow /></a><a className="text-link" href="#services">See how it works <span>↓</span></a></div>
+              <p className="hero-assurance">Quotes and consultations are free.</p>
               <div className="hero-footnote"><span className="footnote-line" /> FROM SPREADSHEETS, DATABASES, AND ANY OTHER SOURCE, TO SOMETHING SPECIAL</div>
             </div>
             <ReportIllustration />
@@ -130,16 +130,16 @@ export default function App() {
 
         <section className="section services" id="services">
           <div className="container">
-            <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> WHAT I DO</div><h2>Better reports.<br /><em>Less busywork.</em></h2></div><p>Reporting shouldn’t mean starting from scratch every time. I help you bring the pieces together and create something worth sharing.</p></div>
+            <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> WHAT I DO</div><h2>Better reports.<br /><em>Less busywork.</em></h2></div></div>
             <div className="service-grid">{services.map((service) => <article className="service-card" key={service.number}><div className="service-card-top"><span>{service.number} / 03</span><span className="service-arrow">↗</span></div><div className={`service-graphic graphic-${service.number}`} aria-hidden="true"><span /><span /><span /></div><h3>{service.title}</h3><p>{service.description}</p></article>)}</div>
           </div>
         </section>
 
-        <section className="audience"><div className="container audience-inner"><div><div className="eyebrow light-eyebrow"><span className="eyebrow-dot" /> MADE FOR YOUR WAY OF WORKING</div><h2>Whatever you report on,<br /><em>make it easier.</em></h2></div><div className="audience-copy"><p>From client updates to internal summaries, good reporting helps people make better decisions. If your team regularly gathers data and builds reports by hand, there’s a better way to spend that time.</p><div className="tags"><span>Agencies</span><span>Accounting firms</span><span>IT providers</span><span>And more</span></div></div></div></section>
+        <section className="audience"><div className="container audience-inner"><div><div className="eyebrow light-eyebrow"><span className="eyebrow-dot" /> MADE FOR YOUR WAY OF WORKING</div><h2>Whatever you report on,<br /><em>make it easier.</em></h2></div><div className="audience-copy"><p>From simple outputs like client updates and internal summaries, to complex analysis made simple, good reporting helps people make better decisions. If your team regularly gathers data and builds reports by hand, there’s a better way to spend that time.</p><div className="tags"><span>Agencies</span><span>Accounting firms</span><span>IT providers</span><span>Professional services</span><span>Construction</span><span>Manufacturing</span><span>Real estate</span><span>And more</span></div></div></div></section>
 
         <section className="section process" id="process"><div className="container process-layout"><div><div className="eyebrow"><span className="eyebrow-dot" /> HOW IT WORKS</div><h2>A little clarity<br /><em>goes a long way.</em></h2><p className="process-intro">No one-size-fits-all solution here. I start with the way you work and build from there.</p><a className="text-link process-link" href="#contact">Tell me what you need <Arrow /></a></div><div className="steps">{steps.map(([title, description], index) => <article className="step" key={title}><span className="step-number">0{index + 1}</span><div><h3>{title}</h3><p>{description}</p></div><span className="step-arrow" aria-hidden="true">↗</span></article>)}</div></div></section>
 
-        <section className="about-section" id="about"><div className="container about-layout"><div><div className="eyebrow"><span className="eyebrow-dot" /> A LITTLE ABOUT ME</div><h2>Built on experience.<br /><em>Made personal.</em></h2></div><p>I’m Joshua, a technology engineer with 20+ years of experience building technology and leading teams. I still own and operate Digital Grounds and Union Powered, and I previously taught at Sault College. Gutty is my personal, hands-on freelance practice: I work directly with you to turn your reporting headaches into a practical solution.</p></div></section>
+        <section className="about-section" id="about"><div className="container about-layout"><div><div className="eyebrow"><span className="eyebrow-dot" /> A LITTLE ABOUT ME</div><h2>Built on experience.<br /><em>Made personal.</em></h2></div><p>I’m Joshua, a technology engineer with over 20 years of experience building technology solutions and leading teams. I spent my early years developing solutions to fill gaps in the healthcare industry, founded Digital Grounds and Union Powered, and taught software and app development in postsecondary education. Gutty is my personal, hands-on freelance practice: I work directly with you to turn your reporting headaches into a practical solution.</p></div></section>
 
         <section className="contact-section" id="contact"><div className="container contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-dot" /> LET’S MAKE REPORTING EASIER</div><h2>Let’s make<br /><em>something good.</em></h2><p>Have a report that takes too much time? Tell me about it. I’d love to hear what you’re working on.</p><div className="contact-detail"><span>EMAIL ME</span><a href={`mailto:${emailAddress}`}>{emailAddress} <Arrow diagonal /></a></div><div className="contact-detail"><span>PREFER TO CHAT?</span>{calendlyUrl ? <a href={calendlyUrl} target="_blank" rel="noreferrer">Book a conversation <Arrow diagonal /></a> : <p>Online booking is coming soon. Email me to arrange a conversation.</p>}</div></div><ContactForm /></div></section>
       </main>
