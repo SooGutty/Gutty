@@ -16,7 +16,16 @@ To enable booking, set `VITE_CALENDLY_URL` to your HTTPS Calendly link in `.env`
 
 ## Production and Azure App Service
 
-Run `npm run build`, then `npm start`; the Node server serves the built site and `/api/contact` on `PORT` (or 3000 locally). On Azure App Service, use a supported Node runtime, configure the Postmark variables as application settings, and build the frontend during deployment. Set `VITE_CALENDLY_URL` in the build environment before building; changing it requires a rebuild. A Postmark account, a verified sender, and an appropriate outbound message stream are required for delivery. Verify the form and sender in the deployed environment before directing visitors to the site.
+Run `npm run build`, then `npm start`; the Node server serves the built site and `/api/contact` on `PORT` (or 3000 locally).
+
+The GitHub Actions workflow deploys pushes to `main` and can also be run manually:
+
+1. Create a Linux Azure App Service using Node.js 22, with `npm start` as its startup command. The workflow builds the app and includes production dependencies, so disable App Service build automation (`SCM_DO_BUILD_DURING_DEPLOYMENT=false`).
+2. In GitHub repository settings, add the variable `AZURE_WEBAPP_NAME` with the App Service name and the secret `AZURE_WEBAPP_PUBLISH_PROFILE` with the downloaded App Service publish profile. Publish-profile deployment requires SCM basic authentication to be enabled on the App Service.
+3. Optionally add the GitHub repository variable `VITE_CALENDLY_URL` with the public HTTPS Calendly link. It is embedded in the frontend at build time, so changing it requires another deployment.
+4. Configure `POSTMARK_SERVER_TOKEN`, `POSTMARK_FROM_EMAIL`, and optionally `CONTACT_TO_EMAIL` as App Service application settings. The local `.env` file is not deployed.
+
+A Postmark account, a verified sender, and an appropriate outbound message stream are required for delivery. Verify the form and sender in the deployed environment before directing visitors to the site.
 
 The contact endpoint has basic input and request-size validation but no persistent abuse protection. Before public launch, configure appropriate rate limiting or bot protection at the hosting edge and add a privacy notice appropriate to your business and form provider.
 
