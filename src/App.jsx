@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createAnalytics } from './analytics.js';
 
 const emailAddress = 'joshua@gutty.ca';
+const analytics = createAnalytics(import.meta.env.VITE_GA_MEASUREMENT_ID, window);
 const configuredCalendly = import.meta.env.VITE_CALENDLY_URL;
 let calendlyUrl = '';
 try {
@@ -28,14 +30,14 @@ const services = [
   {
     number: '03',
     title: 'Put reporting on repeat',
-    description: 'Reduce the manual work with a reporting workflow designed for your schedule, with summaries and delivery options that fit.',
+    description: 'Reduce the manual work with an automated reporting workflow designed for your schedule, with summaries and delivery options that fit.',
   },
 ];
 
 const steps = [
   ['Let’s talk', 'Tell me about the reports you create and where your information lives.'],
   ['Design the right report', 'I’ll map out a practical solution around your needs, audience, and brand.'],
-  ['Make it automatic', 'I’ll build a workflow that turns your information into a report you can use.'],
+  ['Make it automatic', 'I’ll build an automated workflow that turns your information into a report you can use.'],
 ];
 
 function ReportIllustration() {
@@ -79,6 +81,7 @@ function ContactForm() {
       }
       form.reset();
       setStatus({ type: 'success', message: 'Thanks for reaching out. Your message has been sent.' });
+      analytics.track('generate_lead');
     } catch {
       setStatus({ type: 'error', message: 'Unable to send. Please check your connection or email me instead.' });
     }
@@ -96,12 +99,41 @@ function ContactForm() {
       <div className="trap" aria-hidden="true"><label>Website<input name="website" tabIndex="-1" autoComplete="off" /></label></div>
       <p className="form-note">Please don’t include sensitive or confidential information.</p>
       <button className="button button-dark form-submit" type="submit" disabled={status.type === 'sending'}>Send your message <Arrow /></button>
-      <p className={`form-status ${status.type}`} role="status" aria-live="polite">{status.message}</p>
+      {status.type === 'success' ? (
+        <div className="form-status success" role="status" aria-live="polite">
+          <span className="form-status-icon" aria-hidden="true">✓</span>
+          <p>{status.message}</p>
+        </div>
+      ) : (
+        <p className={`form-status ${status.type}`} role="status" aria-live="polite">{status.message}</p>
+      )}
     </form>
   );
 }
 
 export default function App() {
+  const [consent, setConsent] = useState(() => analytics.readConsent());
+  const [showPrivacy, setShowPrivacy] = useState(() => analytics.enabled && !analytics.readConsent());
+
+  useEffect(() => {
+    analytics.applyConsent(analytics.readConsent());
+    function syncConsent(event) {
+      if (event.key !== analytics.consentKey && event.key !== null) return;
+      const value = analytics.readConsent();
+      analytics.applyConsent(value);
+      setConsent(value);
+      setShowPrivacy(!value);
+    }
+    window.addEventListener('storage', syncConsent);
+    return () => window.removeEventListener('storage', syncConsent);
+  }, []);
+
+  function chooseConsent(value) {
+    analytics.setConsent(value);
+    setConsent(value);
+    setShowPrivacy(false);
+  }
+
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -139,11 +171,22 @@ export default function App() {
 
         <section className="section process" id="process"><div className="container process-layout"><div><div className="eyebrow"><span className="eyebrow-dot" /> HOW IT WORKS</div><h2>A little clarity<br /><em>goes a long way.</em></h2><p className="process-intro">No one-size-fits-all solution here. I start with the way you work and build from there.</p><a className="text-link process-link" href="#contact">Tell me what you need <Arrow /></a></div><div className="steps">{steps.map(([title, description], index) => <article className="step" key={title}><span className="step-number">0{index + 1}</span><div><h3>{title}</h3><p>{description}</p></div><span className="step-arrow" aria-hidden="true">↗</span></article>)}</div></div></section>
 
-        <section className="about-section" id="about"><div className="container about-layout"><div><div className="eyebrow"><span className="eyebrow-dot" /> A LITTLE ABOUT ME</div><h2>Built on experience.<br /><em>Made personal.</em></h2></div><p>I’m Joshua, a technology engineer with over 20 years of experience building technology solutions and leading teams. I spent my early years developing solutions to fill gaps in the healthcare industry, founded Digital Grounds and Union Powered, and taught software and app development in postsecondary education. Gutty is my personal, hands-on freelance practice: I work directly with you to turn your reporting headaches into a practical solution.</p></div></section>
+        <section className="about-section" id="about"><div className="container about-layout"><div><div className="eyebrow"><span className="eyebrow-dot" /> A LITTLE ABOUT ME</div><h2>Built on experience.<br /><em>Made personal.</em></h2></div><p>I’m Joshua, a technology engineer with over 20 years of experience building data driven technology solutions and leading teams. I spent my early years developing solutions to fill gaps in the healthcare industry, founded Digital Grounds and Union Powered, and taught software and app development in postsecondary education. Gutty is my personal, hands-on freelance practice: I work directly with you to turn your reporting headaches into a practical solution.</p></div></section>
 
-        <section className="contact-section" id="contact"><div className="container contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-dot" /> LET’S MAKE REPORTING EASIER</div><h2>Let’s make<br /><em>something good.</em></h2><p>Have a report that takes too much time? Tell me about it. I’d love to hear what you’re working on.</p><div className="contact-detail"><span>EMAIL ME</span><a href={`mailto:${emailAddress}`}>{emailAddress} <Arrow diagonal /></a></div><div className="contact-detail"><span>PREFER TO CHAT?</span>{calendlyUrl ? <a href={calendlyUrl} target="_blank" rel="noreferrer">Book a conversation <Arrow diagonal /></a> : <p>Online booking is coming soon. Email me to arrange a conversation.</p>}</div></div><ContactForm /></div></section>
+        <section className="contact-section" id="contact"><div className="container contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-dot" /> LET’S MAKE REPORTING EASIER</div><h2>Let’s make<br /><em>something good.</em></h2><p>Have a report that takes too much time? Tell me about it. I’d love to hear what you’re working on.</p><div className="contact-detail"><span>EMAIL ME</span><a href={`mailto:${emailAddress}`}>{emailAddress} <Arrow diagonal /></a></div><div className="contact-detail"><span>PREFER TO CHAT?</span>{calendlyUrl ? <a href={calendlyUrl} target="_blank" rel="noreferrer" onClick={() => analytics.track('booking_link_click')}>Book a conversation <Arrow diagonal /></a> : <p>Online booking is coming soon. Email me to arrange a conversation.</p>}</div></div><ContactForm /></div></section>
       </main>
-      <footer><div className="container footer-inner"><a className="brand footer-brand" href="#top">gutty<span>.</span></a><p>Good data. Better stories.</p><span>© {new Date().getFullYear()} Gutty</span><a href="#top">Back to top ↑</a></div></footer>
+      <footer><div className="container footer-inner"><a className="brand footer-brand" href="#top">gutty<span>.</span></a><p>Good data. Better stories.</p><span>© {new Date().getFullYear()} Gutty</span>{analytics.enabled && <button className="privacy-link" type="button" onClick={() => setShowPrivacy(true)}>Analytics preferences</button>}<a href="#top">Back to top ↑</a></div></footer>
+      {analytics.enabled && showPrivacy && (
+        <section className="privacy-banner" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">Analytics preferences</h2>
+          <p>With your permission, Google Analytics uses cookies to measure visits and interactions, including successful contact form submissions and booking link clicks. Form details are not sent to Analytics. You can change your choice using Analytics preferences in the footer.</p>
+          {consent && <p>Current choice: analytics {consent === 'granted' ? 'allowed' : 'declined'}.</p>}
+          <div className="privacy-actions">
+            <button type="button" className="button button-dark" onClick={() => chooseConsent('granted')}>Allow analytics</button>
+            <button type="button" className="button privacy-decline" onClick={() => chooseConsent('denied')}>Decline analytics</button>
+          </div>
+        </section>
+      )}
     </>
   );
 }

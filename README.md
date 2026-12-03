@@ -27,6 +27,19 @@ The GitHub Actions workflow deploys pushes to `main` and can also be run manuall
 
 A Postmark account, a verified sender, and an appropriate outbound message stream are required for delivery. Verify the form and sender in the deployed environment before directing visitors to the site.
 
+## Google Analytics 4
+
+Analytics is optional and is disabled unless a measurement ID is supplied. The site loads the Google tag only after a visitor allows analytics; their choice is saved locally and can be changed using **Analytics preferences** in the footer. Declining or withdrawing consent stops analytics on the site; previously set Google Analytics cookies may remain until they expire or are cleared in the browser.
+
+1. In [Google Analytics](https://analytics.google.com/), create a GA4 property and a web data stream for your website. Copy its measurement ID, which starts with `G-`.
+2. In the web stream's enhanced measurement settings, turn enhanced measurement off. The site sends its own initial page view and lead events; this avoids automatic form tracking and section navigation being counted as page views.
+3. For local testing, add `VITE_GA_MEASUREMENT_ID=G-YOURID` to `.env`, replacing the placeholder with your actual ID, and restart Vite. This ID is public, not a secret.
+4. For production, create the GitHub repository variable `VITE_GA_MEASUREMENT_ID` under **Settings > Secrets and variables > Actions > Variables**, then run the deployment workflow. The ID is embedded at build time; an App Service runtime setting alone will not change the existing build.
+5. Visit the deployed site, allow analytics, and check GA4 **Reports > Realtime** or **Admin > DebugView** (with debug mode enabled, for example using Google Tag Assistant). Confirm a page view, then submit the contact form and check for `generate_lead`. If Calendly is configured, clicking its link sends `booking_link_click`; this is not confirmation of a booking. In GA4, mark `generate_lead` as a key event if desired.
+6. Decline analytics in a fresh browser session and confirm no Google tag is loaded; also test withdrawing consent via the footer. Use browser developer tools to check requests. Analytics blockers may prevent tracking.
+
+The site excludes query strings and fragments from the configured page location and sends no form fields in its custom events. Review GA4 settings and data collection for your privacy obligations, and publish an appropriate privacy notice covering Google Analytics and the contact form before launch.
+
 The contact endpoint has basic input and request-size validation but no persistent abuse protection. Before public launch, configure appropriate rate limiting or bot protection at the hosting edge and add a privacy notice appropriate to your business and form provider.
 
 Run `npm test` for contact endpoint tests.

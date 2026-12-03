@@ -28,6 +28,7 @@ jobs:
       - run: npm run build
         env:
           VITE_CALENDLY_URL: ${{ vars.VITE_CALENDLY_URL }}
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
       - run: npm prune --omit=dev
 
       - name: Prepare deployment package
