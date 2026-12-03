@@ -30,7 +30,19 @@ export function createApp({ env = process.env, send = fetch, store = configuredS
 
   app.get('/api/admin/analytics', async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    if (!await verifyAdmin(req.get('x-ms-token-aad-id-token'))) {
+    const auth = await verifyAdmin(req.get('x-ms-token-aad-id-token'));
+    if (auth !== 'authorized') {
+      if (auth === 'misconfigured') {
+        return res.status(503).json({ error: 'Admin authentication is not configured. Check the App Service admin settings.' });
+      }
+      if (auth === 'wrong-user' || auth === 'wrong-tenant') {
+        console.error('Admin authorization failed: the signed-in user or tenant does not match the configured administrator.');
+        return res.status(403).json({ error: 'This Microsoft account is not authorized. Check the configured administrator user and tenant, or sign out and use the authorized work account.' });
+      }
+      if (auth === 'invalid-token' || (auth === 'missing-token' && req.get('x-ms-client-principal'))) {
+        if (auth === 'missing-token') console.error('Admin authentication failed: signed-in request has no ID token. Check the App Service token store.');
+        return res.status(401).json({ error: 'Microsoft sign-in could not be verified. Check the App Service authentication and token store settings, then sign out and try again.' });
+      }
       return res.status(401).json({ error: 'Sign in with the authorized work account.' });
     }
     if (!store) return res.status(503).json({ error: 'Analytics storage is unavailable.' });

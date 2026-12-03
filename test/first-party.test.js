@@ -102,8 +102,13 @@ test('admin requires a valid signed token for the exact tenant, audience and adm
     const endpoint = `${url}/api/admin/analytics?from=2026-01-01&to=2026-01-02`;
     assert.equal((await fetch(endpoint, { headers: { 'x-ms-client-principal': 'forged' } })).status, 401);
     assert.equal((await fetch(endpoint, { headers: { 'x-ms-token-aad-id-token': 'forged' } })).status, 401);
-    assert.equal((await fetch(endpoint, { headers: { 'x-ms-token-aad-id-token': await token({ oid: tenant }) } })).status, 401);
-    assert.equal((await fetch(endpoint, { headers: { 'x-ms-token-aad-id-token': await token({ tid: admin }) } })).status, 401);
+    const wrongUser = await fetch(endpoint, { headers: { 'x-ms-token-aad-id-token': await token({ oid: tenant }) } });
+    assert.equal(wrongUser.status, 403);
+    assert.match((await wrongUser.json()).error, /not authorized/);
+    assert.equal((await fetch(endpoint, { headers: { 'x-ms-token-aad-id-token': await token({ tid: admin }) } })).status, 403);
+    const missingToken = await fetch(endpoint, { headers: { 'x-ms-client-principal': 'present' } });
+    assert.equal(missingToken.status, 401);
+    assert.match((await missingToken.json()).error, /token store/);
     const wrongAudience = await new SignJWT({ tid: tenant, oid: admin }).setProtectedHeader({ alg: 'RS256', kid: 'test' })
       .setIssuer(`https://login.microsoftonline.com/${tenant}/v2.0`).setAudience(admin).setIssuedAt().setExpirationTime('5m').sign(privateKey);
     assert.equal((await fetch(endpoint, { headers: { 'x-ms-token-aad-id-token': wrongAudience } })).status, 401);
@@ -116,5 +121,5 @@ test('admin requires a valid signed token for the exact tenant, audience and adm
     assert.deepEqual((await response.json()).days, [{ date: '2026-01-01', page_view: 2 }]);
     assert.equal((await fetch(`${url}/api/admin/analytics?from=invalid&to=2026-01-02`, { headers: { 'x-ms-token-aad-id-token': await token() } })).status, 400);
   });
-  assert.equal(await createAdminVerifier({})(await token()), false);
+  assert.equal(await createAdminVerifier({})(await token()), 'misconfigured');
 });

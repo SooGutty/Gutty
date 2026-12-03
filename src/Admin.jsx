@@ -31,7 +31,11 @@ export default function Admin() {
     setState({ status: 'loading' });
     fetch(`/api/admin/analytics?${new URLSearchParams({ from, to })}`, { signal: controller.signal, cache: 'no-store' })
       .then(async (response) => {
-        if (response.status === 401) return { status: 'unauthorized' };
+        if (response.status === 401 || response.status === 403) {
+          const isJson = response.headers.get('content-type')?.includes('application/json');
+          const data = isJson ? await response.json() : null;
+          return { status: 'unauthorized', message: data?.error };
+        }
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Unable to load analytics.');
         return { status: 'ready', data };
@@ -51,7 +55,7 @@ export default function Admin() {
       <div className="eyebrow"><span className="eyebrow-dot" /> PRIVATE DASHBOARD</div>
       <h1>Website analytics.</h1>
       {state.status === 'unauthorized' ? (
-        <div className="admin-panel"><p>Sign in with the authorized work or school account to view this dashboard.</p><a className="button button-dark" href="/.auth/login/aad?post_login_redirect_uri=%2Fadmin">Sign in with your Microsoft account</a><p className="admin-note">Using the wrong account? <a href="/.auth/logout?post_logout_redirect_uri=%2Fadmin">Sign out</a> and try again.</p></div>
+        <div className="admin-panel"><p role="status">{state.message || 'Sign in with the authorized work or school account to view this dashboard.'}</p><a className="button button-dark" href="/.auth/login/aad?post_login_redirect_uri=%2Fadmin">Sign in with your Microsoft account</a><p className="admin-note">Using the wrong account? <a href="/.auth/logout?post_logout_redirect_uri=%2Fadmin">Sign out</a> and try again.</p></div>
       ) : (
         <>
           <div className="admin-controls">
