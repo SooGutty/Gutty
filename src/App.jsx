@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createAnalytics } from './analytics.js';
+import { firstPartyEnabled, trackFirstParty } from './firstParty.js';
 
 const emailAddress = 'joshua@gutty.ca';
 const analytics = createAnalytics(import.meta.env.VITE_GA_MEASUREMENT_ID, window);
@@ -82,6 +83,7 @@ function ContactForm() {
       form.reset();
       setStatus({ type: 'success', message: 'Thanks for reaching out. Your message has been sent.' });
       analytics.track('generate_lead');
+      trackFirstParty('contact_success');
     } catch {
       setStatus({ type: 'error', message: 'Unable to send. Please check your connection or email me instead.' });
     }
@@ -117,6 +119,7 @@ export default function App() {
 
   useEffect(() => {
     analytics.applyConsent(analytics.readConsent());
+    trackFirstParty('page_view');
     function syncConsent(event) {
       if (event.key !== analytics.consentKey && event.key !== null) return;
       const value = analytics.readConsent();
@@ -140,7 +143,7 @@ export default function App() {
       <header className="site-header">
         <div className="container nav">
           <a className="brand" href="#top" aria-label="Gutty home">gutty<span>.</span></a>
-          <nav aria-label="Main navigation"><a href="#services">What I do</a><a href="#process">How it works</a><a href="#about">About me</a><a href="#contact">Contact</a></nav>
+          <nav aria-label="Main navigation"><a href="#services" onClick={() => trackFirstParty('nav_services')}>What I do</a><a href="#process" onClick={() => trackFirstParty('nav_process')}>How it works</a><a href="#about" onClick={() => trackFirstParty('nav_about')}>About me</a><a href="#contact" onClick={() => trackFirstParty('nav_contact')}>Contact</a></nav>
         </div>
       </header>
       <main id="main">
@@ -149,10 +152,10 @@ export default function App() {
             <div className="hero-copy">
               <div className="eyebrow"><span className="eyebrow-dot" /> AUTOMATED REPORTING, TAILORED TO YOUR NEEDS</div>
               <h1>Good data deserves a <em>great report.</em></h1>
-              <p className="hero-description">Less time pulling numbers together. More time doing what you do best. I turn your data into automatically generated polished reports that work for your business.</p>
+              <p className="hero-description">Less time pulling data together. More time doing what you do best. I turn your data into automatically generated polished reports that work for your business.</p>
               <div className="hero-actions"><a className="button button-dark" href="#contact">Let’s talk reports <Arrow /></a><a className="text-link" href="#services">See how it works <span>↓</span></a></div>
               <p className="hero-assurance">Quotes and consultations are free.</p>
-              <div className="hero-footnote"><span className="footnote-line" /><span>FROM SPREADSHEETS, TO DATABASES, TO SHAREPOINT, AND ANY OTHER SOURCE,<br />TO SOMETHING SPECIAL</span></div>
+              <div className="hero-footnote"><span className="footnote-line" /><span>FROM SPREADSHEETS, DATABASES, SHAREPOINT, AND ANY OTHER SOURCE,<br />TO SOMETHING SPECIAL</span></div>
             </div>
             <ReportIllustration />
           </div>
@@ -173,17 +176,17 @@ export default function App() {
 
         <section className="about-section" id="about"><div className="container about-layout"><div><div className="eyebrow"><span className="eyebrow-dot" /> A LITTLE ABOUT ME</div><h2>Built on experience.<br /><em>Made personal.</em></h2></div><p>I’m Joshua, a technology engineer with over 20 years of experience building data driven technology solutions and leading teams. I spent my early years developing solutions to fill gaps in the healthcare industry, founded Digital Grounds and Union Powered, and taught software and app development in postsecondary education. Gutty is my personal, hands-on freelance practice: I work directly with you to turn your reporting headaches into a practical solution.</p></div></section>
 
-        <section className="contact-section" id="contact"><div className="container contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-dot" /> LET’S MAKE REPORTING EASIER</div><h2>Let’s make<br /><em>something good.</em></h2><p>Have a report that takes too much time? Tell me about it. I’d love to hear what you’re working on.</p><div className="contact-detail"><span>EMAIL ME</span><a href={`mailto:${emailAddress}`}>{emailAddress} <Arrow diagonal /></a></div><div className="contact-detail"><span>PREFER TO CHAT?</span>{calendlyUrl ? <a href={calendlyUrl} target="_blank" rel="noreferrer" onClick={() => analytics.track('booking_link_click')}>Book a conversation <Arrow diagonal /></a> : <p>Online booking is coming soon. Email me to arrange a conversation.</p>}</div></div><ContactForm /></div></section>
+        <section className="contact-section" id="contact"><div className="container contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-dot" /> LET’S MAKE REPORTING EASIER</div><h2>Let’s make<br /><em>something good.</em></h2><p>Have a report that takes too much time? Tell me about it. I’d love to hear what you’re working on.</p><div className="contact-detail"><span>EMAIL ME</span><a href={`mailto:${emailAddress}`}>{emailAddress} <Arrow diagonal /></a></div><div className="contact-detail"><span>PREFER TO CHAT?</span>{calendlyUrl ? <a href={calendlyUrl} target="_blank" rel="noreferrer" onClick={() => { analytics.track('booking_link_click'); trackFirstParty('booking_click'); }}>Book a conversation <Arrow diagonal /></a> : <p>Online booking is coming soon. Email me to arrange a conversation.</p>}</div></div><ContactForm /></div></section>
       </main>
-      <footer><div className="container footer-inner"><a className="brand footer-brand" href="#top">gutty<span>.</span></a><p>Good data. Better stories.</p><span>© {new Date().getFullYear()} Gutty</span>{analytics.enabled && <button className="privacy-link" type="button" onClick={() => setShowPrivacy(true)}>Analytics preferences</button>}<a href="#top">Back to top ↑</a></div></footer>
+      <footer><div className="container footer-inner"><a className="brand footer-brand" href="#top">gutty<span>.</span></a><p>Good data. Better stories.</p><span>© {new Date().getFullYear()} Gutty</span><a className="privacy-link" href="/privacy">Privacy</a>{analytics.enabled && <button className="privacy-link" type="button" onClick={() => setShowPrivacy(true)}>Google Analytics preferences</button>}<a href="#top">Back to top ↑</a></div></footer>
       {analytics.enabled && showPrivacy && (
         <section className="privacy-banner" aria-labelledby="privacy-title">
-          <h2 id="privacy-title">Analytics preferences</h2>
-          <p>With your permission, Google Analytics uses cookies to measure visits and interactions, including successful contact form submissions and booking link clicks. Form details are not sent to Analytics. You can change your choice using Analytics preferences in the footer.</p>
-          {consent && <p>Current choice: analytics {consent === 'granted' ? 'allowed' : 'declined'}.</p>}
+          <h2 id="privacy-title">Google Analytics preferences</h2>
+          <p>With your permission, Google Analytics uses cookies to measure visits and interactions. Form details are not sent to Analytics. You can change this choice in the footer.{firstPartyEnabled && ' Separately, this site collects first-party aggregate counts without analytics cookies.'} <a href="/privacy">Privacy notice</a>.</p>
+          {consent && <p>Current choice: Google Analytics {consent === 'granted' ? 'allowed' : 'declined'}.</p>}
           <div className="privacy-actions">
-            <button type="button" className="button button-dark" onClick={() => chooseConsent('granted')}>Allow analytics</button>
-            <button type="button" className="button privacy-decline" onClick={() => chooseConsent('denied')}>Decline analytics</button>
+            <button type="button" className="button button-dark" onClick={() => chooseConsent('granted')}>Allow Google Analytics</button>
+            <button type="button" className="button privacy-decline" onClick={() => chooseConsent('denied')}>Decline Google Analytics</button>
           </div>
         </section>
       )}

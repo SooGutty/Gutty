@@ -1,13 +1,50 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { configuredStore, createIngestionLimit, metrics, validRange } from './server/analytics.js';
+import { createAdminVerifier } from './server/admin-auth.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
-export function createApp({ env = process.env, send = fetch } = {}) {
+export function createApp({ env = process.env, send = fetch, store = configuredStore(env), verifyAdmin = createAdminVerifier(env), ingestionLimit = createIngestionLimit() } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use('/api', express.json({ limit: '16kb' }));
+
+  app.post('/api/analytics', async (req, res) => {
+    if (!store) return res.status(503).json({ error: 'Analytics collection is unavailable.' });
+    if (!req.body || Object.keys(req.body).length !== 1 || !metrics.includes(req.body.event)) {
+      return res.status(400).json({ error: 'Invalid analytics event.' });
+    }
+    if (!ingestionLimit.acquire()) return res.status(429).json({ error: 'Analytics rate limit reached.' });
+    try {
+      await store.increment(req.body.event);
+      return res.status(204).end();
+    } catch (error) {
+      console.error('Analytics storage write failed:', error.message);
+      return res.status(503).json({ error: 'Analytics collection is unavailable.' });
+    } finally {
+      ingestionLimit.release();
+    }
+  });
+
+  app.get('/api/admin/analytics', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!await verifyAdmin(req.get('x-ms-token-aad-id-token'))) {
+      return res.status(401).json({ error: 'Sign in with the authorized work account.' });
+    }
+    if (!store) return res.status(503).json({ error: 'Analytics storage is unavailable.' });
+    const { from, to } = req.query;
+    if (typeof from !== 'string' || typeof to !== 'string' || !validRange(from, to)) {
+      return res.status(400).json({ error: 'Choose a valid date range of at most 366 days.' });
+    }
+    try {
+      return res.json({ timeZone: 'America/Toronto', from, to, days: await store.query(from, to) });
+    } catch (error) {
+      console.error('Analytics storage query failed:', error.message);
+      return res.status(503).json({ error: 'Unable to load analytics.' });
+    }
+  });
 
   app.post('/api/contact', async (req, res) => {
     const body = req.body;
@@ -73,10 +110,11 @@ export function createApp({ env = process.env, send = fetch } = {}) {
     if (error instanceof SyntaxError && 'body' in error) {
       return res.status(400).json({ error: 'The request could not be understood.' });
     }
-    console.error('Contact API error:', error.message);
-    return res.status(500).json({ error: 'Something went wrong. Please email us instead.' });
+    console.error('API error:', error.message);
+    return res.status(500).json({ error: 'Something went wrong.' });
   });
 
+  app.get(['/admin', '/privacy'], (req, res) => res.sendFile(path.join(root, 'dist', 'index.html')));
   app.use(express.static(path.join(root, 'dist')));
   return app;
 }

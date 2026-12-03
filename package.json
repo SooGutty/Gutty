@@ -11,7 +11,10 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@azure/data-tables": "^13.3.2",
+    "@azure/identity": "^4.14.1",
     "express": "^5.1.0",
+    "jose": "^6.2.19",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
@@ -20,6 +23,6 @@
     "vite": "^6.3.5"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.0.0"
   }
 }
