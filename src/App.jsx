@@ -152,7 +152,7 @@ export default function App() {
               <p className="hero-description">Less time pulling numbers together. More time doing what you do best. I turn your data into automatically generated polished reports that work for your business.</p>
               <div className="hero-actions"><a className="button button-dark" href="#contact">Let’s talk reports <Arrow /></a><a className="text-link" href="#services">See how it works <span>↓</span></a></div>
               <p className="hero-assurance">Quotes and consultations are free.</p>
-              <div className="hero-footnote"><span className="footnote-line" /> FROM SPREADSHEETS, DATABASES, AND ANY OTHER SOURCE, TO SOMETHING SPECIAL</div>
+              <div className="hero-footnote"><span className="footnote-line" /><span>FROM SPREADSHEETS, TO DATABASES, TO SHAREPOINT, AND ANY OTHER SOURCE,<br />TO SOMETHING SPECIAL</span></div>
             </div>
             <ReportIllustration />
           </div>
